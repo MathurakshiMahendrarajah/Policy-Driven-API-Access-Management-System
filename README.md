@@ -38,8 +38,6 @@ The system consists of:
 
 ---
 
----
-
 ## 🔐 Authentication & Authorization
 
 ### Admin Authentication

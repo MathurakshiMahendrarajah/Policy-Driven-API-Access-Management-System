@@ -58,4 +58,23 @@ public class PolicyController {
         String message = active ? "Policy enabled" : "Policy disabled";
         return ResponseEntity.ok(new ApiResponse<>(true, message, policy));
     }
+
+    @GetMapping("/{policyId}")
+    public ResponseEntity<ApiResponse<Policy>> getPolicyById(@PathVariable Long policyId) {
+        Policy policy = policyService.getPolicyById(policyId);
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Policy fetched successfully", policy)
+        );
+    }
+
+    @PatchMapping("/{policyId}")
+    public ResponseEntity<ApiResponse<Policy>> updatePolicy(
+            @PathVariable Long policyId,
+            @Valid @RequestBody PolicyRequest request) {
+
+        Policy updatedPolicy = policyService.updatePolicy(policyId, request);
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Policy updated successfully", updatedPolicy)
+        );
+    }
 }

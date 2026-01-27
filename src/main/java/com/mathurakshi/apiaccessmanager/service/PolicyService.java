@@ -38,4 +38,22 @@ public class PolicyService {
         policy.setActive(active);
         return policyRepository.save(policy);
     }
+
+    public Policy getPolicyById(Long policyId) {
+        return policyRepository.findById(policyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Policy not found"));
+    }
+
+    public Policy updatePolicy(Long policyId, PolicyRequest request) {
+        Policy policy = policyRepository.findById(policyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Policy not found"));
+
+        if(request.getName() != null) policy.setName(request.getName());
+        policy.setRateLimit(request.getRateLimit()); // full rate limit
+        policy.setAllowedEndpoints(request.getAllowedEndpoints()); // update endpoints
+        policy.setEndpointRateLimits(request.getEndpointRateLimits()); // per-endpoint limits
+        policy.setActive(request.isActive()); // enable/disable
+
+        return policyRepository.save(policy);
+    }
 }

@@ -2,6 +2,8 @@ package com.mathurakshi.apiaccessmanager.service;
 
 import com.mathurakshi.apiaccessmanager.entity.ApiUsageLog;
 import com.mathurakshi.apiaccessmanager.repository.ApiUsageLogRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -47,6 +49,22 @@ public class ApiUsageLogService {
         return logRepository.findByClientId(clientId).stream()
                 .collect(Collectors.groupingBy(
                         log -> log.getTimestamp().toLocalDate().toString(),
+                        Collectors.counting()
+                ));
+    }
+
+    public Page<ApiUsageLog> getLogsPaged(Pageable pageable) {
+        return logRepository.findAll(pageable);
+    }
+
+    public long getBlockedCountByClient(Long clientId) {
+        return logRepository.countByClientIdAndStatus(clientId, "BLOCKED");
+    }
+
+    public Map<String, Long> getRequestCountPerEndpoint(Long clientId) {
+        return logRepository.findByClientId(clientId).stream()
+                .collect(Collectors.groupingBy(
+                        ApiUsageLog::getEndpoint,
                         Collectors.counting()
                 ));
     }

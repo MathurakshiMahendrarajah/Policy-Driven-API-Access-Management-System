@@ -66,4 +66,24 @@ public class ClientApplicationService {
         clientRepository.save(client);
         return newKey;
     }
+
+    public ClientApplication getClientById(Long clientId) {
+        return clientRepository.findById(clientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Client not found with id: " + clientId));
+    }
+
+    public ClientApplication assignPolicy(Long clientId, Long policyId) {
+        ClientApplication client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Client not found"));
+
+        Policy policy = policyRepository.findById(policyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Policy not found"));
+
+        client.setPolicy(policy);
+        return clientRepository.save(client);
+    }
+
+    public ClientApplication getClientByApiKey(String apiKey) {
+        return clientRepository.findByApiKey(apiKey).orElse(null);
+    }
 }

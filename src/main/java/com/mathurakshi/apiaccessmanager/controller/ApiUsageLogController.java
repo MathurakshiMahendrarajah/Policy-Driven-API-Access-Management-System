@@ -3,6 +3,8 @@ package com.mathurakshi.apiaccessmanager.controller;
 import com.mathurakshi.apiaccessmanager.dto.ApiResponse;
 import com.mathurakshi.apiaccessmanager.entity.ApiUsageLog;
 import com.mathurakshi.apiaccessmanager.service.ApiUsageLogService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -54,5 +56,14 @@ public class ApiUsageLogController {
 
         List<ApiUsageLog> logs = logService.searchLogs(clientId, endpoint, status, fromDate, toDate);
         return ResponseEntity.ok(new ApiResponse<>(true, "Logs fetched successfully", logs));
+    }
+
+    @GetMapping("/paged")
+    public ResponseEntity<ApiResponse<Page<ApiUsageLog>>> getLogsPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Page<ApiUsageLog> logs = logService.getLogsPaged(PageRequest.of(page, size));
+        return ResponseEntity.ok(new ApiResponse<>(true, "Paged logs fetched successfully", logs));
     }
 }

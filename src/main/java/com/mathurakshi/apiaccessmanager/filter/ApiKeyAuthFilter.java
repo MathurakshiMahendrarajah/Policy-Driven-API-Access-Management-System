@@ -42,7 +42,12 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
-        System.out.println("ApiKeyAuthFilter triggered for: " + request.getRequestURI());
+        // Allow some client endpoints automatically for testing / viewing policy & usage
+        boolean isClientEndpoint = path.startsWith("/client/data") ||
+                path.startsWith("/client/policy") ||
+                path.startsWith("/client/usage");
+
+
         String apiKey = request.getHeader("x-api-key"); // client sends API key in this header
         String endpoint = request.getRequestURI();
 
@@ -62,6 +67,7 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
         }
 
         Policy policy = client.getPolicy();
+
         if (policy == null || !policy.getActive()) {
             logRequest(client, endpoint, "BLOCKED");
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
@@ -69,13 +75,17 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Check if endpoint is allowed
-        if (!policy.getAllowedEndpoints().contains(endpoint)) {
-            logRequest(client, endpoint, "BLOCKED");
-            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            response.getWriter().write("Endpoint not allowed");
-            return;
+
+        if (!isClientEndpoint) {
+            if (!policy.getAllowedEndpoints().contains(path)) {
+                logRequest(client, path, "BLOCKED");
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                response.getWriter().write("Endpoint not allowed");
+                return;
+            }
         }
+
+
 
         int limit = policy.getEndpointRateLimits() != null && policy.getEndpointRateLimits().containsKey(endpoint)
                 ? policy.getEndpointRateLimits().get(endpoint)

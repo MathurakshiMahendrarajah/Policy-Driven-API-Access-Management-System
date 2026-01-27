@@ -10,4 +10,5 @@ public interface ApiUsageLogRepository extends JpaRepository<ApiUsageLog, Long> 
     long countByStatus(String status);
 
     long countByClientId(Long clientId);
+    long countByClientIdAndStatus(Long clientId, String status);
 }

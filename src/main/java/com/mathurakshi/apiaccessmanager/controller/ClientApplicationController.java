@@ -80,4 +80,24 @@ public class ClientApplicationController {
         Map<String, Long> trends = logService.getDailyRequestCounts(clientId);
         return ResponseEntity.ok(new ApiResponse<>(true, "Daily trends fetched", trends));
     }
+
+    @GetMapping("/{clientId}")
+    public ResponseEntity<ApiResponse<ClientApplication>> getClientById(
+            @PathVariable Long clientId) {
+        ClientApplication client = clientService.getClientById(clientId);
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Client fetched successfully", client)
+        );
+    }
+
+    @PatchMapping("/{clientId}/policy/{policyId}")
+    public ResponseEntity<ApiResponse<ClientApplication>> assignPolicy(
+            @PathVariable Long clientId,
+            @PathVariable Long policyId) {
+
+        ClientApplication client = clientService.assignPolicy(clientId, policyId);
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Policy assigned to client", client)
+        );
+    }
 }
